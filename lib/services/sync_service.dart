@@ -25,6 +25,17 @@ class SyncService {
   late final bool _enforceOwnership;
 
   bool _isProcessing = false;
+  bool _isPaused = false;
+
+  /// Blocks new sync passes and waits for a running one to finish.
+  Future<void> pause() async {
+    _isPaused = true;
+    while (_isProcessing) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+  }
+
+  void resume() => _isPaused = false;
 
   /// Production constructor: dispatches queued mutations to Firestore via
   /// DatabaseService, scoped to the signed-in user. Queued mutations are
@@ -131,6 +142,7 @@ class SyncService {
   /// Mutations bound to a different user than the one currently signed in
   /// are skipped, never uploaded, and kept in the queue.
   Future<void> processQueue() async {
+    if (_isPaused) return;
     if (_isProcessing) {
       debugPrint('Sync process is already running.');
       return;
