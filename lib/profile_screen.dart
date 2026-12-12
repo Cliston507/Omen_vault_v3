@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:omen_vault_v3/services/auth_service.dart';
+import 'package:omen_vault_v3/views/delete_account_dialog.dart';
 import 'package:omen_vault_v3/views/recovery_phrase_view.dart';
 import 'package:provider/provider.dart';
 
@@ -44,6 +45,20 @@ class ProfileScreen extends StatelessWidget {
               },
               child: const Text('Logout'),
             ),
+            if (user != null) ...[
+              const SizedBox(height: 32),
+              TextButton(
+                style: TextButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.error),
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  barrierDismissible: false,
+                  builder: (_) =>
+                      DeleteAccountDialog(needsPassword: !user.isAnonymous),
+                ),
+                child: const Text('Delete account'),
+              ),
+            ],
           ],
         ),
       ),
